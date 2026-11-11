@@ -138,6 +138,17 @@
     .card-lift { transition: transform .35s cubic-bezier(.2,.7,.3,1), box-shadow .35s ease; }
     .card-lift:hover { transform: translateY(-8px); box-shadow: 0 20px 40px -12px rgba(79,70,229,.25); }
 
+    /* Skill bars */
+    .skill-bar { height: 8px; border-radius: 9999px; background: var(--line); overflow: hidden; }
+    .skill-bar-fill {
+      height: 100%; border-radius: 9999px; width: 0;
+      background: linear-gradient(90deg, #4F46E5, #0EA5A4);
+      animation: grow-bar 1.3s cubic-bezier(.2,.7,.3,1) forwards;
+    }
+    @keyframes grow-bar { from { width: 0; } to { width: var(--w, 100%); } }
+    html.js .reveal .skill-bar-fill { animation: none; }
+    html.js .reveal.visible .skill-bar-fill { animation: grow-bar 1.3s cubic-bezier(.2,.7,.3,1) forwards; }
+
     /* Reveal with stagger support */
     .reveal { transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.3,1); }
     html.js .reveal { opacity: 0; transform: translateY(28px); }
@@ -425,80 +436,167 @@
         <div class="w-20 h-1 bg-primary mx-auto rounded-full shimmer-line"></div>
       </div>
 
+      <!-- Specialization -->
       <div class="mb-12 reveal">
-        <h3 class="text-lg font-semibold text-heading mb-4 flex items-center gap-2">
+        <h3 class="text-lg font-semibold text-heading mb-6 flex items-center gap-2">
           <i data-lucide="briefcase" class="w-5 h-5 text-primary"></i>Specialization
         </h3>
-        <div class="flex flex-wrap gap-2">
-          <span class="px-4 py-2 bg-surface border border-line text-body rounded-full text-sm">Sales Order Process Automation</span>
-          <span class="px-4 py-2 bg-surface border border-line text-body rounded-full text-sm">System-Generated Reporting</span>
-          <span class="px-4 py-2 bg-surface border border-line text-body rounded-full text-sm">Sales Plan & Forecasting</span>
-          <span class="px-4 py-2 bg-surface border border-line text-body rounded-full text-sm">Performance Monitoring and Tracking</span>
-          <span class="px-4 py-2 bg-surface border border-line text-body rounded-full text-sm">Territory and Product-wise Analysis</span>
-          <span class="px-4 py-2 bg-surface border border-line text-body rounded-full text-sm">Field Force Recruitment and Onboarding</span>
-          <span class="px-4 py-2 bg-surface border border-line text-body rounded-full text-sm">Sales Budget and Target Allocation</span>
-          <span class="px-4 py-2 bg-surface border border-line text-body rounded-full text-sm">Distributor and Client Relationship Management</span>
-          <span class="px-4 py-2 bg-surface border border-line text-body rounded-full text-sm">Data-Driven Decision Support</span>
-          <span class="px-4 py-2 bg-surface border border-line text-body rounded-full text-sm">Cross-Functional Collaboration</span>
-          <span class="px-4 py-2 bg-surface border border-line text-body rounded-full text-sm">Training and Development</span>
-          <span class="px-4 py-2 bg-surface border border-line text-body rounded-full text-sm">Promotional Campaign Execution</span>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="bg-surface border border-line rounded-2xl p-5 shadow-sm card-lift">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="grid place-items-center w-10 h-10 rounded-lg bg-primary/10 text-primary"><i data-lucide="workflow" class="w-5 h-5"></i></span>
+              <p class="font-semibold text-heading text-sm leading-snug">Sales Order Process Automation</p>
+            </div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="--w:95%"></div></div>
+            <p class="text-xs text-muted mt-2 text-right">95%</p>
+          </div>
+          <div class="bg-surface border border-line rounded-2xl p-5 shadow-sm card-lift">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="grid place-items-center w-10 h-10 rounded-lg bg-primary/10 text-primary"><i data-lucide="file-bar-chart" class="w-5 h-5"></i></span>
+              <p class="font-semibold text-heading text-sm leading-snug">System-Generated Reporting</p>
+            </div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="--w:95%"></div></div>
+            <p class="text-xs text-muted mt-2 text-right">95%</p>
+          </div>
+          <div class="bg-surface border border-line rounded-2xl p-5 shadow-sm card-lift">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="grid place-items-center w-10 h-10 rounded-lg bg-accent/10 text-accent"><i data-lucide="trending-up" class="w-5 h-5"></i></span>
+              <p class="font-semibold text-heading text-sm leading-snug">Sales Plan & Forecasting</p>
+            </div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="--w:90%"></div></div>
+            <p class="text-xs text-muted mt-2 text-right">90%</p>
+          </div>
+          <div class="bg-surface border border-line rounded-2xl p-5 shadow-sm card-lift">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="grid place-items-center w-10 h-10 rounded-lg bg-primary/10 text-primary"><i data-lucide="target" class="w-5 h-5"></i></span>
+              <p class="font-semibold text-heading text-sm leading-snug">Performance Monitoring & Tracking</p>
+            </div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="--w:92%"></div></div>
+            <p class="text-xs text-muted mt-2 text-right">92%</p>
+          </div>
+          <div class="bg-surface border border-line rounded-2xl p-5 shadow-sm card-lift">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="grid place-items-center w-10 h-10 rounded-lg bg-accent/10 text-accent"><i data-lucide="map" class="w-5 h-5"></i></span>
+              <p class="font-semibold text-heading text-sm leading-snug">Territory & Product-wise Analysis</p>
+            </div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="--w:90%"></div></div>
+            <p class="text-xs text-muted mt-2 text-right">90%</p>
+          </div>
+          <div class="bg-surface border border-line rounded-2xl p-5 shadow-sm card-lift">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="grid place-items-center w-10 h-10 rounded-lg bg-primary/10 text-primary"><i data-lucide="users" class="w-5 h-5"></i></span>
+              <p class="font-semibold text-heading text-sm leading-snug">Field Force Recruitment & Onboarding</p>
+            </div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="--w:88%"></div></div>
+            <p class="text-xs text-muted mt-2 text-right">88%</p>
+          </div>
+          <div class="bg-surface border border-line rounded-2xl p-5 shadow-sm card-lift">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="grid place-items-center w-10 h-10 rounded-lg bg-accent/10 text-accent"><i data-lucide="pie-chart" class="w-5 h-5"></i></span>
+              <p class="font-semibold text-heading text-sm leading-snug">Sales Budget & Target Allocation</p>
+            </div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="--w:88%"></div></div>
+            <p class="text-xs text-muted mt-2 text-right">88%</p>
+          </div>
+          <div class="bg-surface border border-line rounded-2xl p-5 shadow-sm card-lift">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="grid place-items-center w-10 h-10 rounded-lg bg-primary/10 text-primary"><i data-lucide="handshake" class="w-5 h-5"></i></span>
+              <p class="font-semibold text-heading text-sm leading-snug">Distributor & Client Relationship Management</p>
+            </div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="--w:90%"></div></div>
+            <p class="text-xs text-muted mt-2 text-right">90%</p>
+          </div>
+          <div class="bg-surface border border-line rounded-2xl p-5 shadow-sm card-lift">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="grid place-items-center w-10 h-10 rounded-lg bg-accent/10 text-accent"><i data-lucide="database" class="w-5 h-5"></i></span>
+              <p class="font-semibold text-heading text-sm leading-snug">Data-Driven Decision Support</p>
+            </div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="--w:92%"></div></div>
+            <p class="text-xs text-muted mt-2 text-right">92%</p>
+          </div>
+          <div class="bg-surface border border-line rounded-2xl p-5 shadow-sm card-lift">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="grid place-items-center w-10 h-10 rounded-lg bg-primary/10 text-primary"><i data-lucide="link" class="w-5 h-5"></i></span>
+              <p class="font-semibold text-heading text-sm leading-snug">Cross-Functional Collaboration</p>
+            </div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="--w:85%"></div></div>
+            <p class="text-xs text-muted mt-2 text-right">85%</p>
+          </div>
+          <div class="bg-surface border border-line rounded-2xl p-5 shadow-sm card-lift">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="grid place-items-center w-10 h-10 rounded-lg bg-accent/10 text-accent"><i data-lucide="graduation-cap" class="w-5 h-5"></i></span>
+              <p class="font-semibold text-heading text-sm leading-snug">Training & Development</p>
+            </div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="--w:85%"></div></div>
+            <p class="text-xs text-muted mt-2 text-right">85%</p>
+          </div>
+          <div class="bg-surface border border-line rounded-2xl p-5 shadow-sm card-lift">
+            <div class="flex items-center gap-3 mb-3">
+              <span class="grid place-items-center w-10 h-10 rounded-lg bg-primary/10 text-primary"><i data-lucide="megaphone" class="w-5 h-5"></i></span>
+              <p class="font-semibold text-heading text-sm leading-snug">Promotional Campaign Execution</p>
+            </div>
+            <div class="skill-bar"><div class="skill-bar-fill" style="--w:85%"></div></div>
+            <p class="text-xs text-muted mt-2 text-right">85%</p>
+          </div>
         </div>
       </div>
 
+      <!-- Technical skills -->
       <div class="grid md:grid-cols-3 gap-6 mb-6">
-        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm reveal">
-          <h4 class="font-semibold text-heading mb-3 flex items-center gap-2">
+        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm reveal card-lift">
+          <h4 class="font-semibold text-heading mb-4 flex items-center gap-2">
             <i data-lucide="file-spreadsheet" class="w-5 h-5 text-primary"></i>MS Office 360
           </h4>
-          <ul class="space-y-2 text-sm text-body">
-            <li>• MS Word</li>
-            <li>• MS Excel (Advance Formula & VBA)</li>
-            <li>• PowerPoint</li>
-          </ul>
+          <div class="space-y-4">
+            <div><div class="flex justify-between text-sm mb-1.5"><span class="text-body">MS Excel (Formula & VBA)</span><span class="font-semibold text-heading">95%</span></div><div class="skill-bar"><div class="skill-bar-fill" style="--w:95%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span class="text-body">MS Word</span><span class="font-semibold text-heading">90%</span></div><div class="skill-bar"><div class="skill-bar-fill" style="--w:90%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span class="text-body">PowerPoint</span><span class="font-semibold text-heading">85%</span></div><div class="skill-bar"><div class="skill-bar-fill" style="--w:85%"></div></div></div>
+          </div>
         </div>
-        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm reveal">
-          <h4 class="font-semibold text-heading mb-3 flex items-center gap-2">
+        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm reveal card-lift">
+          <h4 class="font-semibold text-heading mb-4 flex items-center gap-2">
             <i data-lucide="layout-grid" class="w-5 h-5 text-accent"></i>Google Suite
           </h4>
-          <ul class="space-y-2 text-sm text-body">
-            <li>• Google Docs</li>
-            <li>• Google Sheet with Apps Script</li>
-            <li>• Google Form</li>
-            <li>• Google Slide</li>
-            <li>• Google Site</li>
-          </ul>
+          <div class="space-y-4">
+            <div><div class="flex justify-between text-sm mb-1.5"><span class="text-body">Google Sheets + Apps Script</span><span class="font-semibold text-heading">95%</span></div><div class="skill-bar"><div class="skill-bar-fill" style="--w:95%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span class="text-body">Google Docs</span><span class="font-semibold text-heading">90%</span></div><div class="skill-bar"><div class="skill-bar-fill" style="--w:90%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span class="text-body">Google Forms</span><span class="font-semibold text-heading">88%</span></div><div class="skill-bar"><div class="skill-bar-fill" style="--w:88%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span class="text-body">Google Slides</span><span class="font-semibold text-heading">85%</span></div><div class="skill-bar"><div class="skill-bar-fill" style="--w:85%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span class="text-body">Google Sites</span><span class="font-semibold text-heading">80%</span></div><div class="skill-bar"><div class="skill-bar-fill" style="--w:80%"></div></div></div>
+          </div>
         </div>
-        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm reveal">
-          <h4 class="font-semibold text-heading mb-3 flex items-center gap-2">
+        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm reveal card-lift">
+          <h4 class="font-semibold text-heading mb-4 flex items-center gap-2">
             <i data-lucide="bar-chart-3" class="w-5 h-5 text-primary"></i>Power BI
           </h4>
-          <ul class="space-y-2 text-sm text-body">
-            <li>• Dashboard Creation</li>
-            <li>• Data Visualization</li>
-          </ul>
+          <div class="space-y-4">
+            <div><div class="flex justify-between text-sm mb-1.5"><span class="text-body">Dashboard Creation</span><span class="font-semibold text-heading">90%</span></div><div class="skill-bar"><div class="skill-bar-fill" style="--w:90%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span class="text-body">Data Visualization</span><span class="font-semibold text-heading">88%</span></div><div class="skill-bar"><div class="skill-bar-fill" style="--w:88%"></div></div></div>
+          </div>
         </div>
       </div>
 
+      <!-- Industry + Languages -->
       <div class="grid md:grid-cols-2 gap-6 max-w-6xl mx-auto">
-        <div class="reveal">
+        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm reveal card-lift">
           <h3 class="text-lg font-semibold text-heading mb-4 flex items-center gap-2">
             <i data-lucide="factory" class="w-5 h-5 text-primary"></i>Industry Exposure
           </h3>
           <div class="flex flex-wrap gap-2">
             <span class="px-4 py-2 bg-surface2 border border-line text-body rounded-full text-sm">Food Commodities</span>
-            <span class="px-4 py-2 bg-surface2 border border-line text-body rounded-full text-sm">Fast Moving Consumer Goods (FMCG)</span>
+            <span class="px-4 py-2 bg-surface2 border border-line text-body rounded-full text-sm">FMCG</span>
             <span class="px-4 py-2 bg-surface2 border border-line text-body rounded-full text-sm">Trading Business</span>
-            <span class="px-4 py-2 bg-surface2 border border-line text-body rounded-full text-sm">Food & Beverages (F&B)</span>
-            <span class="px-4 py-2 bg-surface2 border border-line text-body rounded-full text-sm">Manufacturing Industry</span>
+            <span class="px-4 py-2 bg-surface2 border border-line text-body rounded-full text-sm">Food & Beverages</span>
+            <span class="px-4 py-2 bg-surface2 border border-line text-body rounded-full text-sm">Manufacturing</span>
           </div>
         </div>
-        <div class="reveal">
+        <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm reveal card-lift">
           <h3 class="text-lg font-semibold text-heading mb-4 flex items-center gap-2">
             <i data-lucide="languages" class="w-5 h-5 text-primary"></i>Languages
           </h3>
-          <div class="flex flex-wrap gap-2">
-            <span class="px-4 py-2 bg-surface2 border border-line text-body rounded-full text-sm">Bangla — Native</span>
-            <span class="px-4 py-2 bg-surface2 border border-line text-body rounded-full text-sm">English — Professional</span>
+          <div class="space-y-4">
+            <div><div class="flex justify-between text-sm mb-1.5"><span class="text-body">Bangla <span class="text-muted">(Native)</span></span><span class="font-semibold text-heading">100%</span></div><div class="skill-bar"><div class="skill-bar-fill" style="--w:100%"></div></div></div>
+            <div><div class="flex justify-between text-sm mb-1.5"><span class="text-body">English <span class="text-muted">(Professional)</span></span><span class="font-semibold text-heading">85%</span></div><div class="skill-bar"><div class="skill-bar-fill" style="--w:85%"></div></div></div>
           </div>
         </div>
       </div>
