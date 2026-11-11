@@ -138,16 +138,7 @@
     .card-lift { transition: transform .35s cubic-bezier(.2,.7,.3,1), box-shadow .35s ease; }
     .card-lift:hover { transform: translateY(-8px); box-shadow: 0 20px 40px -12px rgba(79,70,229,.25); }
 
-    /* Skill bars */
-    .skill-bar { height: 8px; border-radius: 9999px; background: var(--line); overflow: hidden; }
-    .skill-bar-fill {
-      height: 100%; border-radius: 9999px; width: 0;
-      background: linear-gradient(90deg, #4F46E5, #0EA5A4);
-      animation: grow-bar 1.3s cubic-bezier(.2,.7,.3,1) forwards;
-    }
-    @keyframes grow-bar { from { width: 0; } to { width: var(--w, 100%); } }
-    html.js .reveal .skill-bar-fill { animation: none; }
-    html.js .reveal.visible .skill-bar-fill { animation: grow-bar 1.3s cubic-bezier(.2,.7,.3,1) forwards; }
+
 
     /* Reveal with stagger support */
     .reveal { transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.3,1); }
