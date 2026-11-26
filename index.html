@@ -4,14 +4,30 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MD. Rafshan Jony — Sales Operations Professional</title>
-  <meta name="description" content="Portfolio of MD. Rafshan Jony — Sales Operations professional with 7+ years in FMCG sales operations, reporting, analytics & process automation.">
+  <meta name="description" content="Portfolio of MD. Rafshan Jony — Sales Operations professional with 6+ years in FMCG sales operations, reporting, analytics & process automation.">
   <meta name="theme-color" content="#4F46E5">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="MD. Rafshan Jony — Sales Operations Professional">
-  <meta property="og:description" content="7+ years in FMCG sales operations, reporting & analytics — building real systems that turn manual processes into automated workflows.">
+  <meta property="og:description" content="6+ years in FMCG sales operations, reporting & analytics — building real systems that turn manual processes into automated workflows.">
 
-  <script>document.documentElement.classList.add('js');</script>
+  <link rel="canonical" href="https://rafshan-portfolio.vercel.app/">
+  <meta property="og:url" content="https://rafshan-portfolio.vercel.app/">
+  <meta property="og:site_name" content="MD. Rafshan Jony">
+  <meta property="og:image" content="https://rafshan-portfolio.vercel.app/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="MD. Rafshan Jony — Sales Operations Professional">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MD. Rafshan Jony — Sales Operations Professional">
+  <meta name="twitter:description" content="6+ years in FMCG sales operations, reporting &amp; analytics — turning manual processes into automated workflows.">
+  <meta name="twitter:image" content="https://rafshan-portfolio.vercel.app/og-image.jpg">
+
+  <script>
+    document.documentElement.classList.add('js');
+    /* apply saved theme before first paint (no white flash in dark mode) */
+    (function(){try{var t=localStorage.getItem('theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark');}catch(e){}})();
+  </script>
 
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234F46E5'/%3E%3Ctext x='50' y='68' font-size='54' font-family='Arial' font-weight='bold' fill='white' text-anchor='middle'%3ERJ%3C/text%3E%3C/svg%3E">
 
@@ -19,31 +35,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: { inter: ['Inter', 'system-ui', 'sans-serif'] },
-          colors: {
-            primary: '#4F46E5',
-            'primary-hover': '#4338CA',
-            accent: '#0EA5A4',
-            bg: 'var(--bg)',
-            surface: 'var(--surface)',
-            surface2: 'var(--surface-2)',
-            heading: 'var(--heading)',
-            body: 'var(--body)',
-            muted: 'var(--muted)',
-            line: 'var(--line)',
-          },
-        },
-      },
-    }
-  </script>
 
   <style>
     :root {
@@ -65,6 +56,10 @@
       --line: #1F2937;
     }
     body { transition: background-color .3s ease, color .3s ease; }
+    .nav-bg { background-color: var(--surface); }
+    @supports (background: color-mix(in srgb, red 50%, transparent)) {
+      .nav-bg { background-color: color-mix(in srgb, var(--surface) 90%, transparent); }
+    }
 
     /* ---- Animations ---- */
     @keyframes float {
@@ -180,11 +175,12 @@
       html.js .reveal { opacity: 1 !important; transform: none !important; }
     }
   </style>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body class="font-inter text-body bg-bg antialiased">
 
   <!-- Navigation -->
-  <nav class="fixed top-0 w-full bg-surface/90 backdrop-blur-md border-b border-line z-50">
+  <nav class="fixed top-0 w-full nav-bg backdrop-blur-md border-b border-line z-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex justify-between items-center py-4">
         <a href="#home" class="flex items-center gap-2.5 group">
@@ -215,7 +211,7 @@
           <button id="theme-toggle-mobile" aria-label="Toggle dark mode" class="grid place-items-center w-9 h-9 rounded-lg border border-line text-body">
             <i data-lucide="moon" class="w-4 h-4 theme-icon"></i>
           </button>
-          <button id="mobile-menu-btn" aria-label="Open menu" class="grid place-items-center w-9 h-9 rounded-lg border border-line text-heading">
+          <button id="mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu" class="grid place-items-center w-9 h-9 rounded-lg border border-line text-heading">
             <i data-lucide="menu" class="w-5 h-5"></i>
           </button>
         </div>
@@ -261,12 +257,12 @@
           MD. Rafshan <span class="text-gradient">Jony</span>
         </h1>
 
-        <p class="text-xl sm:text-2xl font-semibold text-heading/80 mb-5">
+        <p class="text-xl sm:text-2xl font-semibold text-heading opacity-80 mb-5">
           <span id="type-role">Sales Operations Professional</span><span class="type-caret text-primary">|</span>
         </p>
 
         <p class="text-base sm:text-lg text-body max-w-2xl mb-8 leading-relaxed">
-          7+ years driving FMCG sales operations, reporting and data analytics at Akij Essentials.
+          6+ years driving FMCG sales operations, reporting and data analytics at Akij Essentials.
           Adept in optimizing processes, generating analytical reports, and enhancing team efficiency.
           Proven leadership in achieving organizational goals through data-driven decision making.
         </p>
@@ -290,9 +286,7 @@
         <div class="absolute -inset-6 bg-gradient-to-tr from-primary/30 via-accent/20 to-primary/30 rounded-full blur-2xl animate-float-slow"></div>
         <div class="relative w-60 h-60 sm:w-72 sm:h-72 mx-auto animate-float">
           <div class="absolute -inset-1.5 rounded-full bg-gradient-to-tr from-primary via-accent to-primary"></div>
-          <img src="Rafshan_Photo.jpg" alt="MD. Rafshan Jony — Sales Operations Professional" width="1024" height="1280" fetchpriority="high" class="relative w-full h-full rounded-full object-cover object-top border-4 border-surface shadow-2xl">
-        </div>
-      </div>
+          <img src="Rafshan_Photo.jpg" alt="MD. Rafshan Jony — Sales Operations Professional" width="912" height="1168" fetchpriority="high" class="relative w-full h-full rounded-full object-cover object-top border-4 border-surface shadow-2xl">
         </div>
       </div>
     </div>
@@ -300,7 +294,7 @@
     <!-- Highlights -->
     <div class="max-w-7xl mx-auto mt-14 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
       <div class="bg-surface border border-line rounded-2xl p-5 shadow-sm reveal card-lift">
-        <p class="text-3xl font-extrabold text-heading"><span class="counter" data-target="7">0</span>+</p>
+        <p class="text-3xl font-extrabold text-heading"><span class="counter" data-target="6">0</span>+</p>
         <p class="text-sm text-muted mt-1">Years in Sales Operations</p>
       </div>
       <div class="bg-surface border border-line rounded-2xl p-5 shadow-sm reveal card-lift">
@@ -317,7 +311,7 @@
       </div>
       <div class="col-span-2 md:col-span-3 lg:col-span-1 bg-primary text-white rounded-2xl p-5 shadow-sm reveal card-lift animate-pulse-ring">
         <p class="text-sm font-semibold opacity-90">Currently</p>
-        <p class="text-base font-bold mt-1 leading-snug">Sr. Officer – Sales Operations Â· Akij Essentials</p>
+        <p class="text-base font-bold mt-1 leading-snug">Sr. Officer – Sales Operations · Akij Essentials</p>
       </div>
     </div>
   </section>
@@ -364,7 +358,7 @@
           </div>
 
           <p class="text-base leading-relaxed text-body mb-4">
-            Experienced Sales Operations professional with 7+ years track record. Adept in optimizing processes,
+            Experienced Sales Operations professional with 6+ years track record. Adept in optimizing processes,
             generating analytical reports, and enhancing team efficiency. Proven leadership in achieving
             organizational goals.
           </p>
@@ -386,12 +380,8 @@
               <dd class="text-heading font-medium text-right">Bangladeshi</dd>
             </div>
             <div class="flex justify-between gap-4">
-              <dt class="text-muted">Date of Birth</dt>
-              <dd class="text-heading font-medium text-right">November 01, 1996</dd>
-            </div>
-            <div class="flex justify-between gap-4">
               <dt class="text-muted">Languages</dt>
-              <dd class="text-heading font-medium text-right">Bangla Â· English</dd>
+              <dd class="text-heading font-medium text-right">Bangla · English</dd>
             </div>
             <div class="flex justify-between gap-4">
               <dt class="text-muted">Email</dt>
@@ -699,7 +689,7 @@
               <span class="text-xs font-semibold px-3 py-1 rounded-full bg-primary/10 text-primary">Automation</span>
             </div>
             <h3 class="text-xl font-bold text-heading mb-2">Daily Sales Report Automation</h3>
-            <p class="text-primary font-medium text-sm mb-4">System-Generated Reporting Â· Google Sheets + Apps Script</p>
+            <p class="text-primary font-medium text-sm mb-4">System-Generated Reporting · Google Sheets + Apps Script</p>
             <p class="text-body text-sm leading-relaxed mb-5 flex-1">
               Automated daily sales report generation system that pulls data from multiple sources,
               compiles variant-wise sales/delivery/pending summaries, and delivers formatted reports
@@ -743,8 +733,8 @@
             <span class="text-xs font-semibold px-3 py-1 rounded-full bg-surface2 text-body">2017</span>
           </div>
           <h3 class="font-semibold text-heading">BSS (Hons)</h3>
-          <p class="text-sm text-body">Social Work Â· National University</p>
-          <p class="text-sm text-muted mt-2">CGPA 2.79 / 4.00 Â· 4 Years</p>
+          <p class="text-sm text-body">Social Work · National University</p>
+          <p class="text-sm text-muted mt-2">CGPA 2.79 / 4.00 · 4 Years</p>
         </div>
         <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm reveal">
           <div class="flex items-center gap-3 mb-3">
@@ -754,8 +744,8 @@
             <span class="text-xs font-semibold px-3 py-1 rounded-full bg-surface2 text-body">2013</span>
           </div>
           <h3 class="font-semibold text-heading">HSC</h3>
-          <p class="text-sm text-body">Humanities Â· Rajshahi Education Board</p>
-          <p class="text-sm text-muted mt-2">GPA 4.4 / 5.00 Â· 2 Years</p>
+          <p class="text-sm text-body">Humanities · Rajshahi Education Board</p>
+          <p class="text-sm text-muted mt-2">GPA 4.4 / 5.00 · 2 Years</p>
         </div>
         <div class="bg-surface border border-line rounded-2xl p-6 shadow-sm reveal">
           <div class="flex items-center gap-3 mb-3">
@@ -765,8 +755,8 @@
             <span class="text-xs font-semibold px-3 py-1 rounded-full bg-surface2 text-body">2011</span>
           </div>
           <h3 class="font-semibold text-heading">SSC</h3>
-          <p class="text-sm text-body">Humanities Â· Rajshahi Education Board</p>
-          <p class="text-sm text-muted mt-2">GPA 3.96 / 5.00 Â· 2 Years</p>
+          <p class="text-sm text-body">Humanities · Rajshahi Education Board</p>
+          <p class="text-sm text-muted mt-2">GPA 3.96 / 5.00 · 2 Years</p>
         </div>
       </div>
     </div>
@@ -981,7 +971,7 @@
             <i data-lucide="map-pin" class="w-6 h-6 text-primary"></i>
           </div>
           <h4 class="font-semibold text-heading mb-1">Location</h4>
-          <p class="text-sm text-body">Hasan Lane, Dattapara, Tongi, Gazipur</p>
+          <p class="text-sm text-body">Tongi, Gazipur, Bangladesh</p>
         </div>
       </div>
 
@@ -1000,7 +990,7 @@
         <span class="grid place-items-center w-9 h-9 rounded-lg bg-primary text-white font-bold text-sm">RJ</span>
         <div>
           <p class="text-sm font-semibold text-heading">MD. Rafshan Jony</p>
-          <p class="text-xs text-muted">Sales Operations Â· FMCG Â· Data Analytics</p>
+          <p class="text-xs text-muted">Sales Operations · FMCG · Data Analytics</p>
         </div>
       </div>
       <p class="text-xs text-muted text-center">
@@ -1014,8 +1004,11 @@
     <i data-lucide="arrow-up" class="w-5 h-5"></i>
   </button>
 
+  <script src="https://unpkg.com/lucide@0.544.0/dist/umd/lucide.js"></script>
   <script>
-    lucide.createIcons();
+    // Icons are decorative: if the CDN fails, the rest of the page must still work.
+    function safeIcons() { try { if (window.lucide) lucide.createIcons(); } catch (e) {} }
+    safeIcons();
 
     // ---- Typing effect ----
     (function () {
@@ -1071,7 +1064,8 @@
     })();
 
     const root = document.documentElement;
-    const storedTheme = localStorage.getItem('theme');
+    let storedTheme = null;
+    try { storedTheme = localStorage.getItem('theme'); } catch (e) {}
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
 
     function applyTheme(dark) {
@@ -1079,14 +1073,14 @@
       document.querySelectorAll('.theme-icon').forEach(el => {
         el.setAttribute('data-lucide', dark ? 'sun' : 'moon');
       });
-      lucide.createIcons();
+      safeIcons();
     }
 
     applyTheme(storedTheme ? storedTheme === 'dark' : prefersDark);
 
     function toggleTheme() {
       const dark = !root.classList.contains('dark');
-      localStorage.setItem('theme', dark ? 'dark' : 'light');
+      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
       applyTheme(dark);
     }
 
@@ -1095,10 +1089,16 @@
 
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
-    mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    mobileMenuBtn.addEventListener('click', () => {
+      const open = mobileMenu.classList.toggle('hidden') === false;
+      mobileMenuBtn.setAttribute('aria-expanded', String(open));
+    });
 
     mobileMenu.querySelectorAll('a').forEach(link => {
-      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      });
     });
 
     document.getElementById('year').textContent = new Date().getFullYear();
