@@ -175,9 +175,56 @@
       html.js .reveal { opacity: 1 !important; transform: none !important; }
     }
   </style>
+  <style>
+    /* ===== Scientific theme ===== */
+    :root { --sci-a: #4F46E5; --sci-b: #0EA5A4; }
+    html.dark { --sci-a: #818CF8; --sci-b: #2DD4BF; }
+    #sci-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+      background-image: linear-gradient(rgba(79,70,229,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(79,70,229,.07) 1px, transparent 1px),
+        linear-gradient(rgba(79,70,229,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(79,70,229,.035) 1px, transparent 1px);
+      background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px; }
+    html.dark #sci-bg { background-image: linear-gradient(rgba(129,140,248,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(129,140,248,.08) 1px, transparent 1px),
+        linear-gradient(rgba(129,140,248,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(129,140,248,.04) 1px, transparent 1px); }
+    section, footer { position: relative; z-index: 1; }
+    section.bg-surface2 { background-color: color-mix(in srgb, var(--surface-2) 70%, transparent); }
+    .sci-tag { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: .22em;
+      color: var(--sci-b); margin-bottom: .6rem; text-transform: uppercase; }
+    .sci-tag::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #22c55e; margin-right: 9px;
+      vertical-align: 1px; animation: sciPulse 1.8s ease-out infinite; }
+    @keyframes sciPulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.6); } 100% { box-shadow: 0 0 0 9px rgba(34,197,94,0); } }
+    .sci-card::before, .sci-card::after { content: ""; position: absolute; width: 16px; height: 16px; border: 2px solid var(--sci-b);
+      opacity: 0; transition: opacity .25s ease, transform .25s ease; pointer-events: none; }
+    .sci-card::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: 16px; transform: translate(4px,4px); }
+    .sci-card::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 16px; transform: translate(-4px,-4px); }
+    .sci-card:hover::before, .sci-card:hover::after { opacity: 1; transform: none; }
+    .sci-orbit { position: absolute; inset: -56px; width: calc(100% + 112px); height: calc(100% + 112px); pointer-events: none; overflow: visible; }
+    .sci-orbit circle { fill: none; transform-box: fill-box; transform-origin: center; }
+    .g-track { stroke: var(--sci-a); opacity: .18; stroke-width: 6; }
+    .g-arc { stroke: var(--sci-b); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 876 1169; animation: sciSpin 14s linear infinite; }
+    .g-ticks { stroke: var(--sci-a); opacity: .5; stroke-width: 8; stroke-dasharray: 1.5 9.6; animation: sciSpin 40s linear infinite reverse; }
+    @keyframes sciSpin { to { transform: rotate(360deg); } }
+    .dash-chip { position: absolute; z-index: 3; display: flex; flex-direction: column; gap: 1px; padding: 7px 12px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(15,23,42,.12); pointer-events: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; color: var(--muted); white-space: nowrap;
+      animation: chipFloat 5s ease-in-out infinite; }
+    .dash-chip b { font-size: 15px; color: var(--heading); } .dash-chip b.up { color: #16a34a; }
+    @keyframes chipFloat { 50% { transform: translateY(-8px); } }
+    .dash-bars { flex-direction: row; align-items: flex-end; gap: 4px; height: 46px; padding: 8px 11px; }
+    .dash-bars u { display: block; width: 6px; border-radius: 2px; background: var(--sci-b); transform-origin: bottom; animation: barPulse 2.4s ease-in-out infinite; }
+    @keyframes barPulse { 50% { transform: scaleY(.5); } }
+    @media (max-width: 639px) { .dash-chip { display: none; } .sci-orbit { inset: -22px; width: calc(100% + 44px); height: calc(100% + 44px); } }
+    .sci-scan { position: absolute; inset: 0; border-radius: 9999px; overflow: hidden; pointer-events: none; }
+    .sci-scan::after { content: ""; position: absolute; left: 0; right: 0; height: 36%; top: -40%;
+      background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--sci-b) 35%, transparent), transparent);
+      border-bottom: 1px solid var(--sci-b); animation: sciScan 4.5s ease-in-out infinite; }
+    @keyframes sciScan { 0% { top: -40%; } 100% { top: 105%; } }
+    @media (prefers-reduced-motion: reduce) { .sci-tag::before, .sci-scan::after, .g-arc, .g-ticks, .dash-chip, .dash-bars u { animation: none; } }
+    @media print { #sci-bg, .sci-orbit, .sci-scan { display: none; } }
+  </style>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="font-inter text-body bg-bg antialiased">
+  <canvas id="sci-bg" aria-hidden="true"></canvas>
 
   <!-- Navigation -->
   <nav class="fixed top-0 w-full nav-bg backdrop-blur-md border-b border-line z-50">
@@ -286,7 +333,14 @@
         <div class="absolute -inset-6 bg-gradient-to-tr from-primary/30 via-accent/20 to-primary/30 rounded-full blur-2xl animate-float-slow"></div>
         <div class="relative w-60 h-60 sm:w-72 sm:h-72 mx-auto animate-float">
           <div class="absolute -inset-1.5 rounded-full bg-gradient-to-tr from-primary via-accent to-primary"></div>
+          <svg class="sci-orbit" viewBox="0 0 400 400" aria-hidden="true">
+            <circle class="g-track" cx="200" cy="200" r="186"/><circle class="g-arc" cx="200" cy="200" r="186"/><circle class="g-ticks" cx="200" cy="200" r="170"/>
+          </svg>
           <img src="Rafshan_Photo.jpg" alt="MD. Rafshan Jony — Sales Operations Professional" width="912" height="1168" fetchpriority="high" class="relative w-full h-full rounded-full object-cover object-top border-4 border-surface shadow-2xl">
+          <div class="sci-scan"></div>
+          <div class="dash-chip" style="top:4%;right:-70px" aria-hidden="true"><b class="up">▲ 18.4%</b><span>MoM SALES</span></div>
+          <div class="dash-chip" style="bottom:12%;left:-78px;animation-delay:-2s" aria-hidden="true"><b>96%</b><span>TARGET ACH.</span></div>
+          <div class="dash-chip dash-bars" style="bottom:-16px;right:-34px;animation-delay:-4s" aria-hidden="true"><u style="height:45%"></u><u style="height:70%;animation-delay:-.4s"></u><u style="height:55%;animation-delay:-.8s"></u><u style="height:90%;animation-delay:-1.2s"></u><u style="height:65%;animation-delay:-1.6s"></u></div>
         </div>
       </div>
     </div>
@@ -1149,6 +1203,91 @@
         window.scrollTo({ top, behavior: 'smooth' });
       });
     });
+  </script>
+
+  <script>
+  (function () {
+    document.querySelectorAll('section[id]:not(#home)').forEach(function (sec, i) {
+      var h = sec.querySelector('h2'); if (!h) return;
+      var t = document.createElement('p'); t.className = 'sci-tag';
+      t.textContent = 'live \u00b7 ' + String(i + 1).padStart(2, '0') + ' / ' + sec.id.replace('-', '_');
+      h.parentNode.insertBefore(t, h);
+    });
+    document.querySelectorAll('.bg-surface.border.rounded-2xl').forEach(function (el) {
+      el.classList.add('sci-card');
+      if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    });
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Data-dashboard background: floating chart widgets + live number ticker
+    var cv = document.getElementById('sci-bg'); if (!cv || !cv.getContext) return;
+    var ctx = cv.getContext('2d'), W, H, dpr, fr = 0, widgets = [], ticks = [];
+    var MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    var TITLES = { line: ['SALES TREND', 'REVENUE \u00b7 MTD', 'ORDERS / DAY'], bars: ['TARGET VS ACH', 'TERRITORY SALES', 'CHANNEL MIX'], donut: ['FILL RATE', 'COLLECTION', 'ACHIEVEMENT'] };
+    var TICKS = ['+12.4%', '\u25b2 8.3%', 'BDT 2.4M', '98.2%', 'TGT 96%', '+1,284 ORD', '\u25b2 18.4%', 'DSO -3d', '+5.7% MoM'];
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    function clamp(v) { return Math.max(.08, Math.min(.95, v)); }
+    function walk(n) { var a = [], v = rnd(.25, .45); for (var i = 0; i < n; i++) { v = clamp(v + rnd(-.1, .16)); a.push(v); } return a; }
+    function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+    function build() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var m = W < 700, cols = m ? 2 : 4, rows = 3, cw = W / cols, ch = H / rows, cells = [];
+      for (var c = 0; c < cols; c++) for (var r = 0; r < rows; r++) cells.push([c, r]);
+      cells.sort(function () { return Math.random() - .5; });
+      var types = ['line', 'bars', 'donut'];
+      widgets = cells.slice(0, m ? 3 : 8).map(function (cell, i) {
+        var type = types[i % 3], w = m ? 150 : rnd(210, 250), h = m ? 98 : rnd(122, 142);
+        return { type: type, w: w, h: h, x: cell[0] * cw + rnd(8, Math.max(9, cw - w - 8)), y: cell[1] * ch + rnd(8, Math.max(9, ch - h - 8)),
+          title: TITLES[type][i % 3], ph: rnd(0, 6.28), data: type === 'line' ? walk(27) : walk(7), tgt: walk(7), clk: Math.floor(rnd(0, 150)) };
+      });
+    }
+    function drawW(w, A, B) {
+      var x = w.x, y = w.y + Math.sin(fr * .005 + w.ph) * 8, ix = x + 12, iy = y + 28, iw = w.w - 24, ih = w.h - 42;
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(' + A + ',.7)'; rr(x, y, w.w, w.h, 10); ctx.stroke();
+      ctx.fillStyle = 'rgba(' + A + ',1)'; ctx.font = '9px ' + MONO; ctx.fillText(w.title, x + 12, y + 17);
+      ctx.fillStyle = 'rgba(34,197,94,1)'; ctx.beginPath(); ctx.arc(x + w.w - 14, y + 13, 2.5, 0, 6.2832); ctx.fill();
+      ctx.save(); ctx.beginPath(); ctx.rect(ix - 1, iy - 4, iw + 2, ih + 8); ctx.clip();
+      if (w.type === 'line') {
+        var L = w.data.length, step = iw / (L - 2), per = 45, off = reduce ? 0 : ((fr + w.clk) % per) / per * step;
+        if (!reduce && (fr + w.clk) % per === 0) { w.data.push(clamp(w.data[L - 1] + rnd(-.1, .17))); w.data.shift(); }
+        ctx.beginPath();
+        for (var i = 0; i < L; i++) { var px = ix + i * step - off, py = iy + ih - w.data[i] * ih; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+        ctx.strokeStyle = 'rgba(' + B + ',1)'; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.lineTo(ix + L * step, iy + ih + 4); ctx.lineTo(ix - step, iy + ih + 4); ctx.closePath(); ctx.fillStyle = 'rgba(' + B + ',.2)'; ctx.fill();
+      } else if (w.type === 'bars') {
+        if (!reduce && (fr + w.clk) % 150 === 0) w.tgt = walk(7);
+        var bw = iw / 7 - 5;
+        for (var k = 0; k < 7; k++) { if (!reduce) w.data[k] += (w.tgt[k] - w.data[k]) * .05;
+          ctx.fillStyle = 'rgba(' + (k === 6 ? B : A) + ',' + (k === 6 ? 1 : .8) + ')'; var bh = w.data[k] * ih; ctx.fillRect(ix + k * (bw + 5), iy + ih - bh, bw, bh); }
+        ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(' + B + ',1)'; ctx.beginPath(); ctx.moveTo(ix, iy + ih * .32); ctx.lineTo(ix + iw, iy + ih * .32); ctx.stroke(); ctx.setLineDash([]);
+      } else {
+        var f = .62 + .28 * Math.sin(fr * .01 + w.ph), cx = ix + iw / 2, cy = iy + ih / 2, r = Math.min(iw, ih) / 2 - 3;
+        ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(' + A + ',.3)'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.2832); ctx.stroke();
+        ctx.strokeStyle = 'rgba(' + B + ',1)'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, r, -1.5708, -1.5708 + f * 6.2832); ctx.stroke(); ctx.lineCap = 'butt';
+        ctx.fillStyle = 'rgba(' + A + ',1)'; ctx.font = '600 13px ' + MONO; ctx.textAlign = 'center'; ctx.fillText(Math.round(f * 100) + '%', cx, cy + 4.5); ctx.textAlign = 'left';
+      }
+      ctx.restore();
+    }
+    function frame() {
+      var dark = document.documentElement.classList.contains('dark');
+      var A = dark ? '129,140,248' : '79,70,229', B = dark ? '45,212,191' : '14,165,164';
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalAlpha = W < 700 ? (dark ? .26 : .2) : (dark ? .32 : .24);
+      widgets.forEach(function (w) { drawW(w, A, B); });
+      if (!reduce && W >= 700) {
+        if (fr % 60 === 0 && ticks.length < 8) ticks.push({ t: TICKS[Math.floor(Math.random() * TICKS.length)], x: rnd(.04, .9) * W, y: rnd(.55, 1) * H, l: 0, m: rnd(380, 560) });
+        ticks = ticks.filter(function (k) { return k.l < k.m; });
+        ctx.font = '600 13px ' + MONO;
+        ticks.forEach(function (k) { k.l++; k.y -= .3; ctx.globalAlpha = Math.sin(k.l / k.m * 3.1416) * (dark ? .6 : .5);
+          ctx.fillStyle = 'rgba(' + (/^[+\u25b2]/.test(k.t) ? '34,197,94' : A) + ',1)'; ctx.fillText(k.t, k.x, k.y); });
+      }
+      ctx.globalAlpha = 1; fr++;
+      if (!reduce) requestAnimationFrame(frame);
+    }
+    window.addEventListener('resize', function () { build(); if (reduce) frame(); });
+    build(); frame();
+  })();
   </script>
 </body>
 </html>
