@@ -1420,8 +1420,12 @@
           answer: 'Why hire Rafshan:\n\n• Automates manual, error-prone reporting (saves hours daily)\n• Builds dashboards for real-time performance visibility\n• Streamlines order processing & compliance\n• Creates data-driven forecasts & demand plans\n• Manages field force & distributor operations\n• 6+ years of proven FMCG sales operations results'
         },
         {
-          keys: ['location', 'address', 'where', 'based', 'live'],
-          answer: 'He is based in Hasan Lane, Dattapara, Tongi, Gazipur, Bangladesh.'
+          keys: ['where does he work', 'where he works', 'where do you work', 'kothay kaj', 'kaj kore', 'kothai kaj', 'kothai kaj kore', 'work at', 'work for', 'workplace', 'office', 'employer', 'which company', 'kon company', 'company'],
+          answer: 'He works at Akij Essentials (A Unit of Akij Group) as a Sr. Officer – Sales Operations.\n\nAkij Essentials is part of Akij Group, one of the largest conglomerates in Bangladesh.'
+        },
+        {
+          keys: ['basha', 'home', 'house', 'where does he live', 'where he lives', 'kothay thake', 'kothai thake', 'bari', 'address', 'thikana', 'based', 'residence', 'live in', 'lives in', 'location', 'kothai thake'],
+          answer: 'His home is in Hasan Lane, Dattapara, Tongi, Gazipur, Bangladesh.'
         },
         {
           keys: ['industry', 'fmcg', 'domain', 'sector'],
@@ -1429,7 +1433,7 @@
         }
       ];
 
-      var QUICK_DEFAULT = ['Who is Rafshan?', 'Work experience', 'Skills', 'Education', 'Contact info', 'Projects'];
+      var QUICK_DEFAULT = ['Who is Rafshan?', 'Where does he work?', 'Work experience', 'Skills', 'Where does he live?', 'Contact info'];
       var FALLBACK = 'I\'m not sure about that. Try asking about his experience, skills, education, projects, or contact info — or tap one of the buttons below.';
 
       var toggle = document.getElementById('chat-toggle');
@@ -1467,7 +1471,7 @@
         for (var i = 0; i < KB.length; i++) {
           var score = 0;
           for (var k = 0; k < KB[i].keys.length; k++) {
-            if (text.indexOf(KB[i].keys[k]) !== -1) score++;
+            if (text.indexOf(KB[i].keys[k]) !== -1) score += KB[i].keys[k].length;
           }
           if (score > bestScore) { bestScore = score; best = KB[i]; }
         }
