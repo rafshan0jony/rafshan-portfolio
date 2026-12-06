@@ -1289,5 +1289,227 @@
     build(); frame();
   })();
   </script>
+
+  <!-- ============ Chat bot ============ -->
+  <style>
+    .chat-toggle {
+      position: fixed; right: 1.5rem; bottom: 5rem; z-index: 90;
+      width: 56px; height: 56px; border-radius: 9999px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, #4F46E5, #0EA5A4); color: #fff;
+      display: grid; place-items: center; box-shadow: 0 10px 28px rgba(79,70,229,.4);
+      transition: transform .2s ease;
+    }
+    .chat-toggle:hover { transform: scale(1.08); }
+    .chat-toggle .chat-badge {
+      position: absolute; top: -2px; right: -2px; width: 16px; height: 16px;
+      background: #ef4444; border: 2px solid #fff; border-radius: 9999px; display: none;
+    }
+    .chat-toggle.has-unread .chat-badge { display: block; }
+    .chat-panel {
+      position: fixed; right: 1.5rem; bottom: 9.5rem; z-index: 91;
+      width: 360px; max-width: calc(100vw - 2rem); height: 480px; max-height: calc(100vh - 11rem);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.28); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .chat-panel.hidden { display: none; }
+    .chat-header {
+      background: linear-gradient(135deg, #4F46E5, #0EA5A4); color: #fff;
+      padding: 14px 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .chat-avatar {
+      width: 40px; height: 40px; border-radius: 9999px; background: rgba(255,255,255,.2);
+      display: grid; place-items: center; font-weight: 800; font-size: 15px; color: #fff;
+    }
+    .chat-header .dot-live { width: 8px; height: 8px; border-radius: 9999px; background: #22c55e; display: inline-block; margin-right: 5px; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .chat-msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; font-size: 13.5px; line-height: 1.5; white-space: pre-line; word-wrap: break-word; }
+    .chat-msg.bot { background: var(--surface-2); color: var(--body); align-self: flex-start; border-bottom-left-radius: 4px; }
+    .chat-msg.user { background: linear-gradient(135deg, #4F46E5, #4338CA); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .chat-msg a { color: #4F46E5; text-decoration: underline; }
+    html.dark .chat-msg a { color: #818CF8; }
+    .chat-msg .chat-dot { display: inline-block; animation: blink 1s step-end infinite; }
+    .chat-quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-top: 1px solid var(--line); }
+    .chat-quick button {
+      border: 1px solid var(--line); background: var(--surface); color: var(--body);
+      font-size: 12px; padding: 5px 10px; border-radius: 9999px; cursor: pointer;
+      transition: all .15s ease;
+    }
+    .chat-quick button:hover { border-color: #4F46E5; color: #4F46E5; }
+    .chat-input-row { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); }
+    .chat-input-row input {
+      flex: 1; border: 1px solid var(--line); background: var(--surface); color: var(--heading);
+      border-radius: 10px; padding: 9px 12px; font-size: 13.5px; outline: none;
+    }
+    .chat-input-row input:focus { border-color: #4F46E5; }
+    .chat-send {
+      width: 42px; height: 42px; border: none; border-radius: 10px; cursor: pointer;
+      background: linear-gradient(135deg, #4F46E5, #0EA5A4); color: #fff; display: grid; place-items: center;
+    }
+    @media (max-width: 480px) { .chat-panel { right: .75rem; bottom: 8.5rem; } .chat-toggle { right: .75rem; } }
+  </style>
+
+  <button id="chat-toggle" class="chat-toggle no-print" aria-label="Open chat assistant">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span class="chat-badge"></span>
+  </button>
+
+  <div id="chat-panel" class="chat-panel hidden" role="dialog" aria-label="Chat assistant">
+    <div class="chat-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="chat-avatar">RJ</span>
+        <div>
+          <p style="font-weight:600;font-size:14px;">Rafshan's Assistant</p>
+          <p style="font-size:11px;opacity:.85;"><span class="dot-live"></span>Online — ask me anything</p>
+        </div>
+      </div>
+      <button id="chat-close" aria-label="Close chat" style="background:transparent;border:none;color:#fff;cursor:pointer;opacity:.85;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div id="chat-messages" class="chat-messages"></div>
+    <div id="chat-quick" class="chat-quick"></div>
+    <div class="chat-input-row">
+      <input id="chat-input" type="text" placeholder="Type your question…" autocomplete="off" />
+      <button id="chat-send" class="chat-send" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var KB = [
+        {
+          keys: ['hello', 'hi', 'hey', 'assalam', 'salam', 'greet'],
+          answer: 'Hello! 👋 I\'m Rafshan\'s assistant. I can tell you about his experience, skills, education, projects and how to contact him. What would you like to know?'
+        },
+        {
+          keys: ['who are you', 'who is rafshan', 'who is rafshan jony', 'about rafshan', 'about him', 'about you', 'introduce', 'yourself', 'profile', 'tell me about'],
+          answer: 'MD. Rafshan Jony is a Sales Operations professional with 6+ years of experience in the FMCG industry. He is currently a Sr. Officer – Sales Operations at Akij Essentials (A Unit of Akij Group).\n\nHe is skilled at optimizing processes, generating analytical reports, forecasting, and enhancing team efficiency. He also builds dashboards and automation that turn manual spreadsheet work into reliable, data-driven systems.'
+        },
+        {
+          keys: ['experience', 'work', 'career', 'job history', 'companies', 'where did he work', 'where has he worked', 'background'],
+          answer: 'He has 6+ years across 3 companies:\n\n• Akij Essentials — Sr. Officer, Sales Operations (Mar 2023 – Present)\n• City Group — Executive, Sales Coordination (Jun 2021 – Feb 2023)\n• Ajinomoto Bangladesh — Executive, Sales Admin (Mar 2020 – May 2021)\n\nAll roles focused on sales operations, reporting, analytics and field force management.'
+        },
+        {
+          keys: ['current role', 'current job', 'what does he do', 'role', 'position', 'work now', 'now', 'currently', 'present job', 'akij'],
+          answer: 'He is currently a Sr. Officer – Sales Operations at Akij Essentials (Akij Group). His responsibilities include:\n\n• Sales order review, pricing compliance & approval\n• Inventory movement & daily delivery scheduling\n• Daily / fortnightly / monthly sales reports & forecasts\n• Target setting & performance monitoring\n• Credit documentation & compliance\n• Sales team incentive calculation\n\nHe also builds dashboards and automation to support the team.'
+        },
+        {
+          keys: ['skill', 'expertise', 'what can he do', 'strength', 'tools', 'software', 'technical', 'technology'],
+          answer: 'His technical skills:\n\n• MS Office 360 — Excel (advance formulas & VBA), Word, PowerPoint\n• Google Suite — Sheets + Apps Script, Docs, Forms, Slides, Sites\n• Power BI — dashboard creation & data visualization\n\nSpecialization: Sales order automation, system-generated reporting, sales planning & forecasting, performance tracking, territory/product analysis, field force & distributor management.'
+        },
+        {
+          keys: ['education', 'study', 'degree', 'university', 'school', 'qualification', 'academic'],
+          answer: 'Education:\n\n• BSS (Hons) in Social Work — National University (2017)\n• HSC (Humanities) — Rajshahi Education Board (2013)\n• SSC (Humanities) — Rajshahi Education Board (2011)'
+        },
+        {
+          keys: ['contact', 'email', 'phone', 'reach', 'call', 'whatsapp', 'linkedin', 'get in touch', 'hire', 'recruit', 'offer'],
+          answer: 'You can reach him via:\n\n• Email: rafshan0jony@gmail.com\n• Phone / WhatsApp: +8801933401600\n• LinkedIn: linkedin.com/in/rafshan-jony-2a1a6111a\n• Location: Hasan Lane, Dattapara, Tongi, Gazipur, Bangladesh'
+        },
+        {
+          keys: ['project', 'dashboard', 'built', 'portfolio', 'demo', 'sales dashboard', 'control tower', 'work sample', 'what did he build'],
+          answer: 'His featured project is the "Demo Sales Reporting Dashboard" — a Sales Control Tower that tracks:\n\n• Sales orders, deliveries & inventory movement\n• Daily / fortnightly / monthly sales reports\n• Real-time KPI tracking & target vs achievement\n• Pending order snapshots & delivery scheduling\n\nBuilt with HTML, CSS, JavaScript and Tailwind CSS. You can view it live from the Projects section.'
+        },
+        {
+          keys: ['training', 'certification', 'certificate', 'course'],
+          answer: 'Training & certifications:\n\n• Power BI Dashboard Preparation — L&G Akij Resource\n• Google Apps Script Fundamentals — L&G Akij Resource\n• The Eisenhower Matrix — L&G Akij Resource\n• Situational Leadership — Akij Resources Ltd.\n• Stress & Time Management — Akij Resources Ltd.'
+        },
+        {
+          keys: ['language', 'speak', 'bangla', 'bengali', 'english'],
+          answer: 'He speaks Bangla (native) and English (professional).'
+        },
+        {
+          keys: ['why hire', 'why should', 'value', 'problem', 'solve', 'benefit', 'strengths', 'good at'],
+          answer: 'Why hire Rafshan:\n\n• Automates manual, error-prone reporting (saves hours daily)\n• Builds dashboards for real-time performance visibility\n• Streamlines order processing & compliance\n• Creates data-driven forecasts & demand plans\n• Manages field force & distributor operations\n• 6+ years of proven FMCG sales operations results'
+        },
+        {
+          keys: ['location', 'address', 'where', 'based', 'live'],
+          answer: 'He is based in Hasan Lane, Dattapara, Tongi, Gazipur, Bangladesh.'
+        },
+        {
+          keys: ['industry', 'fmcg', 'domain', 'sector'],
+          answer: 'He has FMCG industry exposure across Food Commodities, Trading Business, Food & Beverages, and Manufacturing.'
+        }
+      ];
+
+      var QUICK_DEFAULT = ['Who is Rafshan?', 'Work experience', 'Skills', 'Education', 'Contact info', 'Projects'];
+      var FALLBACK = 'I\'m not sure about that. Try asking about his experience, skills, education, projects, or contact info — or tap one of the buttons below.';
+
+      var toggle = document.getElementById('chat-toggle');
+      var panel = document.getElementById('chat-panel');
+      var closeBtn = document.getElementById('chat-close');
+      var messages = document.getElementById('chat-messages');
+      var quick = document.getElementById('chat-quick');
+      var input = document.getElementById('chat-input');
+      var sendBtn = document.getElementById('chat-send');
+
+      var openedOnce = false;
+
+      function addMsg(text, who) {
+        var d = document.createElement('div');
+        d.className = 'chat-msg ' + who;
+        d.textContent = text;
+        messages.appendChild(d);
+        messages.scrollTop = messages.scrollHeight;
+        return d;
+      }
+
+      function renderQuick(list) {
+        quick.innerHTML = '';
+        (list || QUICK_DEFAULT).forEach(function (label) {
+          var b = document.createElement('button');
+          b.textContent = label;
+          b.addEventListener('click', function () { ask(label); });
+          quick.appendChild(b);
+        });
+      }
+
+      function findAnswer(q) {
+        var text = q.toLowerCase().trim();
+        var best = null, bestScore = 0;
+        for (var i = 0; i < KB.length; i++) {
+          var score = 0;
+          for (var k = 0; k < KB[i].keys.length; k++) {
+            if (text.indexOf(KB[i].keys[k]) !== -1) score++;
+          }
+          if (score > bestScore) { bestScore = score; best = KB[i]; }
+        }
+        return best ? best.answer : FALLBACK;
+      }
+
+      function ask(text) {
+        addMsg(text, 'user');
+        var thinking = addMsg('…', 'bot');
+        setTimeout(function () {
+          messages.removeChild(thinking);
+          addMsg(findAnswer(text), 'bot');
+        }, 350 + Math.random() * 350);
+      }
+
+      function open() {
+        panel.classList.remove('hidden');
+        toggle.classList.remove('has-unread');
+        if (!openedOnce) {
+          openedOnce = true;
+          addMsg('Hi! 👋 I\'m Rafshan\'s assistant. Ask me anything about his experience, skills, education or projects.', 'bot');
+          renderQuick(QUICK_DEFAULT);
+        }
+        setTimeout(function () { input.focus(); }, 50);
+      }
+
+      function close() { panel.classList.add('hidden'); }
+
+      toggle.addEventListener('click', function () {
+        if (panel.classList.contains('hidden')) open(); else close();
+      });
+      closeBtn.addEventListener('click', close);
+      sendBtn.addEventListener('click', function () {
+        var v = input.value.trim();
+        if (!v) return;
+        input.value = '';
+        ask(v);
+      });
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { sendBtn.click(); }
+      });
+    })();
+  </script>
 </body>
 </html>
