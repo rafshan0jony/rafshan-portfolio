@@ -179,12 +179,13 @@
     /* ===== Scientific theme ===== */
     :root { --sci-a: #4F46E5; --sci-b: #0EA5A4; }
     html.dark { --sci-a: #818CF8; --sci-b: #2DD4BF; }
-    #sci-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
-      background-image: linear-gradient(rgba(79,70,229,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(79,70,229,.07) 1px, transparent 1px),
-        linear-gradient(rgba(79,70,229,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(79,70,229,.035) 1px, transparent 1px);
-      background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px; }
-    html.dark #sci-bg { background-image: linear-gradient(rgba(129,140,248,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(129,140,248,.08) 1px, transparent 1px),
-        linear-gradient(rgba(129,140,248,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(129,140,248,.04) 1px, transparent 1px); }
+    #sci-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    html.dark body { background: radial-gradient(1200px 680px at 18% -10%, #1d2a7a 0%, #0b1024 48%, #050814 100%); }
+    .orb { position: fixed; border-radius: 999px; filter: blur(70px); pointer-events: none; z-index: 0; opacity: .55; animation: orbFloat 10s ease-in-out infinite; }
+    .orb.a { width: 320px; height: 320px; left: -90px; top: -80px; background: rgba(56,78,210,.55); }
+    .orb.b { width: 300px; height: 300px; right: -80px; bottom: -90px; background: rgba(34,211,238,.22); animation-delay: -5s; }
+    @keyframes orbFloat { 0%,100% { transform: translate3d(0,0,0) scale(1); opacity: .45; } 50% { transform: translate3d(18px,-14px,0) scale(1.08); opacity: .7; } }
+    html:not(.dark) .orb { opacity: .16; }
     section, footer { position: relative; z-index: 1; }
     section.bg-surface2 { background-color: color-mix(in srgb, var(--surface-2) 70%, transparent); }
     .sci-tag { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: .22em;
@@ -218,13 +219,15 @@
       background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--sci-b) 35%, transparent), transparent);
       border-bottom: 1px solid var(--sci-b); animation: sciScan 4.5s ease-in-out infinite; }
     @keyframes sciScan { 0% { top: -40%; } 100% { top: 105%; } }
-    @media (prefers-reduced-motion: reduce) { .sci-tag::before, .sci-scan::after, .g-arc, .g-ticks, .dash-chip, .dash-bars u { animation: none; } }
-    @media print { #sci-bg, .sci-orbit, .sci-scan { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .sci-tag::before, .sci-scan::after, .g-arc, .g-ticks, .dash-chip, .dash-bars u, .orb { animation: none; } }
+    @media print { #sci-bg, .sci-orbit, .sci-scan, .orb { display: none; } }
   </style>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body class="font-inter text-body bg-bg antialiased">
   <canvas id="sci-bg" aria-hidden="true"></canvas>
+  <div class="orb a"></div>
+  <div class="orb b"></div>
 
   <!-- Navigation -->
   <nav class="fixed top-0 w-full nav-bg backdrop-blur-md border-b border-line z-50">
@@ -1226,74 +1229,34 @@
     });
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Data-dashboard background: floating chart widgets + live number ticker
+    // NOC-style network constellation background (particles + links + mouse interaction)
     var cv = document.getElementById('sci-bg'); if (!cv || !cv.getContext) return;
-    var ctx = cv.getContext('2d'), W, H, dpr, fr = 0, widgets = [], ticks = [];
-    var MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-    var TITLES = { line: ['SALES TREND', 'REVENUE \u00b7 MTD', 'ORDERS / DAY'], bars: ['TARGET VS ACH', 'TERRITORY SALES', 'CHANNEL MIX'], donut: ['FILL RATE', 'COLLECTION', 'ACHIEVEMENT'] };
-    var TICKS = ['+12.4%', '\u25b2 8.3%', 'BDT 2.4M', '98.2%', 'TGT 96%', '+1,284 ORD', '\u25b2 18.4%', 'DSO -3d', '+5.7% MoM'];
-    function rnd(a, b) { return a + Math.random() * (b - a); }
-    function clamp(v) { return Math.max(.08, Math.min(.95, v)); }
-    function walk(n) { var a = [], v = rnd(.25, .45); for (var i = 0; i < n; i++) { v = clamp(v + rnd(-.1, .16)); a.push(v); } return a; }
-    function rr(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
-    function build() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2); W = window.innerWidth; H = window.innerHeight;
-      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var m = W < 700, cols = m ? 2 : 4, rows = 3, cw = W / cols, ch = H / rows, cells = [];
-      for (var c = 0; c < cols; c++) for (var r = 0; r < rows; r++) cells.push([c, r]);
-      cells.sort(function () { return Math.random() - .5; });
-      var types = ['line', 'bars', 'donut'];
-      widgets = cells.slice(0, m ? 3 : 8).map(function (cell, i) {
-        var type = types[i % 3], w = m ? 150 : rnd(210, 250), h = m ? 98 : rnd(122, 142);
-        return { type: type, w: w, h: h, x: cell[0] * cw + rnd(8, Math.max(9, cw - w - 8)), y: cell[1] * ch + rnd(8, Math.max(9, ch - h - 8)),
-          title: TITLES[type][i % 3], ph: rnd(0, 6.28), data: type === 'line' ? walk(27) : walk(7), tgt: walk(7), clk: Math.floor(rnd(0, 150)) };
-      });
-    }
-    function drawW(w, A, B) {
-      var x = w.x, y = w.y + Math.sin(fr * .005 + w.ph) * 8, ix = x + 12, iy = y + 28, iw = w.w - 24, ih = w.h - 42;
-      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(' + A + ',.7)'; rr(x, y, w.w, w.h, 10); ctx.stroke();
-      ctx.fillStyle = 'rgba(' + A + ',1)'; ctx.font = '9px ' + MONO; ctx.fillText(w.title, x + 12, y + 17);
-      ctx.fillStyle = 'rgba(34,197,94,1)'; ctx.beginPath(); ctx.arc(x + w.w - 14, y + 13, 2.5, 0, 6.2832); ctx.fill();
-      ctx.save(); ctx.beginPath(); ctx.rect(ix - 1, iy - 4, iw + 2, ih + 8); ctx.clip();
-      if (w.type === 'line') {
-        var L = w.data.length, step = iw / (L - 2), per = 45, off = reduce ? 0 : ((fr + w.clk) % per) / per * step;
-        if (!reduce && (fr + w.clk) % per === 0) { w.data.push(clamp(w.data[L - 1] + rnd(-.1, .17))); w.data.shift(); }
-        ctx.beginPath();
-        for (var i = 0; i < L; i++) { var px = ix + i * step - off, py = iy + ih - w.data[i] * ih; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
-        ctx.strokeStyle = 'rgba(' + B + ',1)'; ctx.lineWidth = 1.8; ctx.stroke();
-        ctx.lineTo(ix + L * step, iy + ih + 4); ctx.lineTo(ix - step, iy + ih + 4); ctx.closePath(); ctx.fillStyle = 'rgba(' + B + ',.2)'; ctx.fill();
-      } else if (w.type === 'bars') {
-        if (!reduce && (fr + w.clk) % 150 === 0) w.tgt = walk(7);
-        var bw = iw / 7 - 5;
-        for (var k = 0; k < 7; k++) { if (!reduce) w.data[k] += (w.tgt[k] - w.data[k]) * .05;
-          ctx.fillStyle = 'rgba(' + (k === 6 ? B : A) + ',' + (k === 6 ? 1 : .8) + ')'; var bh = w.data[k] * ih; ctx.fillRect(ix + k * (bw + 5), iy + ih - bh, bw, bh); }
-        ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(' + B + ',1)'; ctx.beginPath(); ctx.moveTo(ix, iy + ih * .32); ctx.lineTo(ix + iw, iy + ih * .32); ctx.stroke(); ctx.setLineDash([]);
-      } else {
-        var f = .62 + .28 * Math.sin(fr * .01 + w.ph), cx = ix + iw / 2, cy = iy + ih / 2, r = Math.min(iw, ih) / 2 - 3;
-        ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(' + A + ',.3)'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.2832); ctx.stroke();
-        ctx.strokeStyle = 'rgba(' + B + ',1)'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, r, -1.5708, -1.5708 + f * 6.2832); ctx.stroke(); ctx.lineCap = 'butt';
-        ctx.fillStyle = 'rgba(' + A + ',1)'; ctx.font = '600 13px ' + MONO; ctx.textAlign = 'center'; ctx.fillText(Math.round(f * 100) + '%', cx, cy + 4.5); ctx.textAlign = 'left';
-      }
-      ctx.restore();
-    }
+    var ctx = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = 0, H = 0, P = [], mouse = { x: -9999, y: -9999, on: false }, ripples = [], glow = 0, wind = Math.random() * 6.28;
+    function dark() { return document.documentElement.classList.contains('dark'); }
+    function mk(x, y, vx, vy) { return { x: x == null ? Math.random() * W : x, y: y == null ? Math.random() * H : y, vx: vx == null ? (Math.random() - .5) * .22 : vx, vy: vy == null ? (Math.random() - .5) * .22 : vy, r: Math.random() * 1.4 + .8 }; }
+    function seed(n) { var out = [], asp = W / Math.max(1, H), cols = Math.max(1, Math.round(Math.sqrt(n * asp))), rows = Math.max(1, Math.ceil(n / cols)), cw = W / cols, ch = H / rows, m = 0; for (var r = 0; r < rows && m < n; r++) for (var cc = 0; cc < cols && m < n; cc++) { out.push(mk(Math.max(0, Math.min(W, (cc + .5 + (Math.random() - .5) * .7) * cw)), Math.max(0, Math.min(H, (r + .5 + (Math.random() - .5) * .7) * ch)))); m++; } return out; }
+    function size() { W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.max(1, Math.floor(W * dpr)); cv.height = Math.max(1, Math.floor(H * dpr)); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); var t = Math.max(34, Math.min(140, Math.round(W * H / 12500))); if (P.length === 0) P = seed(t); else if (P.length < t) P = P.concat(seed(t - P.length)); }
     function frame() {
-      var dark = document.documentElement.classList.contains('dark');
-      var A = dark ? '129,140,248' : '79,70,229', B = dark ? '45,212,191' : '14,165,164';
-      ctx.clearRect(0, 0, W, H);
-      ctx.globalAlpha = W < 700 ? (dark ? .26 : .2) : (dark ? .32 : .24);
-      widgets.forEach(function (w) { drawW(w, A, B); });
-      if (!reduce && W >= 700) {
-        if (fr % 60 === 0 && ticks.length < 8) ticks.push({ t: TICKS[Math.floor(Math.random() * TICKS.length)], x: rnd(.04, .9) * W, y: rnd(.55, 1) * H, l: 0, m: rnd(380, 560) });
-        ticks = ticks.filter(function (k) { return k.l < k.m; });
-        ctx.font = '600 13px ' + MONO;
-        ticks.forEach(function (k) { k.l++; k.y -= .3; ctx.globalAlpha = Math.sin(k.l / k.m * 3.1416) * (dark ? .6 : .5);
-          ctx.fillStyle = 'rgba(' + (/^[+\u25b2]/.test(k.t) ? '34,197,94' : A) + ',1)'; ctx.fillText(k.t, k.x, k.y); });
+      ctx.clearRect(0, 0, W, H); if (!reduce) wind += .0015;
+      var wx = Math.cos(wind) * .16, wy = Math.sin(wind) * .16;
+      var D = dark(), dot = D ? '150,165,240' : '79,70,229', link = D ? '150,165,240' : '129,140,248', dota = D ? '.85' : '.45';
+      for (var i = 0; i < P.length; i++) {
+        var p = P[i];
+        if (!reduce) { p.x += p.vx + wx; p.y += p.vy + wy; p.vx *= .996; p.vy *= .996; if (Math.hypot(p.vx, p.vy) < .05) { p.vx += (Math.random() - .5) * .1; p.vy += (Math.random() - .5) * .1; } if (p.x < -2) p.x += W + 4; else if (p.x > W + 2) p.x -= W + 4; if (p.y < -2) p.y += H + 4; else if (p.y > H + 2) p.y -= H + 4; }
+        if (mouse.on) { var dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy); if (d < 190 && d > .001) { var f = (190 - d) / 190; p.x += dx / d * f * .7; p.y += dy / d * f * .7; } }
       }
-      ctx.globalAlpha = 1; fr++;
-      if (!reduce) requestAnimationFrame(frame);
+      if (mouse.on && !reduce) { var R = 190 * (1.5 + glow * 1.6), g = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, R); g.addColorStop(0, 'rgba(80,99,201,' + (0.18 + glow * 0.2) + ')'); g.addColorStop(1, 'rgba(80,99,201,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(mouse.x, mouse.y, R, 0, 6.283); ctx.fill(); }
+      if (glow > 0) glow = Math.max(0, glow - .02);
+      for (var k = ripples.length - 1; k >= 0; k--) { var rp = ripples[k]; if (!reduce) { rp.r += (rp.mx - rp.r) * .06; rp.life -= .018; } if (rp.life <= 0) { ripples.splice(k, 1); continue; } ctx.strokeStyle = 'rgba(200,212,255,' + rp.life * .45 + ')'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(rp.x, rp.y, rp.r, 0, 6.283); ctx.stroke(); }
+      for (var a = 0; a < P.length; a++) for (var b = a + 1; b < P.length; b++) { var A = P[a], B = P[b], ddx = A.x - B.x, ddy = A.y - B.y, dd = Math.hypot(ddx, ddy); if (dd < 165) { ctx.strokeStyle = 'rgba(' + link + ',' + ((1 - dd / 165) * (D ? .5 : .28)) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke(); } }
+      for (var q = 0; q < P.length; q++) { var pp = P[q], md = mouse.on ? Math.hypot(pp.x - mouse.x, pp.y - mouse.y) : Infinity; if (md < 190) { ctx.strokeStyle = 'rgba(200,212,255,' + ((1 - md / 190) * .5) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pp.x, pp.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke(); } var gr = md < 190 ? (1 - md / 190) * 2.4 : 0; ctx.beginPath(); ctx.arc(pp.x, pp.y, pp.r + gr, 0, 6.283); ctx.fillStyle = md < 190 ? 'rgba(200,212,255,1)' : 'rgba(' + dot + ',' + dota + ')'; ctx.fill(); }
+      requestAnimationFrame(frame);
     }
-    window.addEventListener('resize', function () { build(); if (reduce) frame(); });
-    build(); frame();
+    window.addEventListener('mousemove', function (e) { var rc = cv.getBoundingClientRect(); mouse.x = e.clientX - rc.left; mouse.y = e.clientY - rc.top; mouse.on = true; }, { passive: true });
+    window.addEventListener('mouseout', function () { mouse.on = false; mouse.x = -9999; mouse.y = -9999; });
+    window.addEventListener('pointerdown', function (e) { var rc = cv.getBoundingClientRect(), px = e.clientX - rc.left, py = e.clientY - rc.top; glow = 1; ripples.push({ x: px, y: py, r: 2, mx: Math.min(150, Math.max(W, H) * .3), life: 1 }); for (var i = 0; i < 12; i++) { var ang = Math.random() * 6.283, sp = .35 + Math.random() * 1.1; P.push(mk(px + Math.cos(ang) * Math.random() * 12, py + Math.sin(ang) * Math.random() * 12, Math.cos(ang) * sp, Math.sin(ang) * sp)); } while (P.length > 320) P.shift(); for (var j = 0; j < P.length; j++) { var dx = P[j].x - px, dy = P[j].y - py, d = Math.hypot(dx, dy); if (d < 150 && d > .001) { var f = (150 - d) / 150; P[j].vx += dx / d * f * .7; P[j].vy += dy / d * f * .7; } } }, { passive: true });
+    window.addEventListener('resize', size); size(); frame();
   })();
   </script>
 
